@@ -1,28 +1,21 @@
-<nav class="navbar navbar-expand-lg cafe-navbar">
-  <div class="container">
-    <a class="navbar-brand" href="#">
-      <img src="assets/image/coffee logo1.png" alt="Cafe Arome" width="70">
+<nav class="cafe-navbar" [class.scrolled]="scrolled || open" [class.on-dark]="onDark && !scrolled && !open">
+  <div class="container nav-inner">
+    <a class="brand" routerLink="/" (click)="close()">
+      <img src="assets/image/coffee logo1.png" alt="Café Arôme" width="110">
     </a>
-    <button class="navbar-toggler" type="button"
-      data-bs-toggle="collapse"
-      data-bs-target="#navbarNav">
-      <span class="navbar-toggler-icon"></span>
+
+    <button class="toggler" type="button" (click)="open = !open" [attr.aria-expanded]="open" aria-controls="mainNav" aria-label="Toggle navigation">
+      <i class="bi" [ngClass]="open ? 'bi-x-lg' : 'bi-list'"></i>
     </button>
-    <div class="collapse navbar-collapse" id="navbarNav">
-      <ul class="navbar-nav ms-auto">
-        <li class="nav-item">
-          <a class="nav-link active" href="#home">Home</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="#menu">Menu</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="#reservation">Reservation</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="#about">About</a>
-        </li>
-      </ul>
+
+    <div class="links" id="mainNav" [class.open]="open">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="close()">Home</a>
+      <a routerLink="/menu" routerLinkActive="active" (click)="close()">Menu</a>
+      <a routerLink="/reserve" routerLinkActive="active" (click)="close()">Reservation</a>
+      <a routerLink="/" fragment="about" (click)="close()">About</a>
+      <a routerLink="/my-reservation" routerLinkActive="active" class="cta" (click)="close()">
+        <i class="bi bi-receipt"></i> My reservation
+      </a>
     </div>
   </div>
 </nav>

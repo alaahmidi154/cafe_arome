@@ -1,71 +1,88 @@
-<div class="admin-container">
-  
-  <header class="admin-header">
-    <h2>Manager Dashboard — Reservations</h2>
-    <div class="head-actions">
-      <button class="btn-refresh" (click)="loadReservations()">Refresh List</button>
-      <button class="btn-logout" (click)="logOut()">Log out</button>
-    </div>
-  </header>
-  <!-- Filter & Search Controls -->
-  <div class="controls-bar">
-    <input 
-      type="text" 
-      placeholder="Search by customer name or email..." 
-      [ngModel]="searchQuery()" 
-      (ngModelChange)="searchQuery.set($event)"
-      class="search-input"
-    />
-    <div class="status-filters">
-      <button 
-        *ngFor="let filter of ['All', 'Pending', 'Confirmed', 'Cancelled']"
-        [class.active]="selectedStatusFilter() === filter"
-        (click)="selectedStatusFilter.set(filter)"
-        class="filter-chip">
-        {{ filter }}
-      </button>
-    </div>
+<div class="admin-head">
+  <div>
+    <h1>Reservations</h1>
+    <p>Confirm requests, follow your bookings and open any receipt.</p>
   </div>
-  <!-- Loading State -->
-  <div *ngIf="isLoading()" class="loading-state">Loading reservations...</div>
-  <!-- Table View -->
-  <div *ngIf="!isLoading()" class="table-wrapper">
-    <table class="admin-table">
+  <label class="search-box">
+    <i class="bi bi-search"></i>
+    <input type="search" placeholder="Name, e-mail, code or table…" [ngModel]="search()" (ngModelChange)="search.set($event)" aria-label="Search reservations">
+  </label>
+</div>
+
+<div class="filters">
+  <div class="chip-group" role="tablist" aria-label="Status">
+    <button type="button" *ngFor="let s of statuses" [class.active]="status() === s" (click)="status.set(s)">
+      {{ s }}<span class="n">{{ count(s) }}</span>
+    </button>
+  </div>
+  <div class="when">
+    <i class="bi bi-calendar3"></i>
+    <select [ngModel]="when()" (ngModelChange)="when.set($event)" aria-label="Date range">
+      <option *ngFor="let w of whens" [value]="w.value">{{ w.label }}</option>
+    </select>
+  </div>
+</div>
+
+<div class="panel table-panel">
+  <div class="table-wrap">
+    <table>
       <thead>
         <tr>
           <th>Customer</th>
-          <th>Date & Time</th>
+          <th>Code</th>
+          <th>Date & time</th>
+          <th>Table</th>
           <th>Guests</th>
           <th>Status</th>
-          <th>Actions</th>
+          <th class="right">Actions</th>
         </tr>
       </thead>
       <tbody>
-        <tr *ngFor="let res of filteredReservations()">
-          <td data-label="Customer">
-            <div class="customer-name">{{ res.name }}</div>
-            <div class="customer-email">{{ res.email }}</div>
+        <tr *ngFor="let r of filtered()" [class.cancelled]="r.status === 'Cancelled'">
+          <td>
+            <div class="customer">
+              <span class="avatar">{{ r.name.charAt(0).toUpperCase() }}</span>
+              <div>
+                <strong>{{ r.name }}</strong>
+                <small>{{ r.email }}</small>
+                <small class="note" *ngIf="r.notes" [title]="r.notes"><i class="bi bi-chat-left-text"></i> {{ r.notes }}</small>
+              </div>
+            </div>
           </td>
-          <td data-label="Date & Time">
-            <div>{{ res.date }}</div>
-            <div class="time-sub">{{ res.time }}</div>
+          <td><code>{{ r.code || '—' }}</code></td>
+          <td>
+            <strong>{{ store.dateOf(r) | date: 'EEE d MMM y' }}</strong>
+            <small>{{ r.slot ? slotLabel(r.slot) : store.slotOf(r) }}</small>
           </td>
-          <td data-label="Guests">{{ res.guests }} people</td>
-          <td data-label="Status">
-            <span class="badge" [ngClass]="res.status.toLowerCase()">
-              {{ res.status }}
-            </span>
+          <td><span class="tbl" *ngIf="store.tableLabel(r) !== '—'; else noTbl">{{ store.tableLabel(r) }}</span><ng-template #noTbl><span class="muted">—</span></ng-template></td>
+          <td>{{ r.guests }}</td>
+          <td><span class="status-pill" [ngClass]="r.status">{{ r.status }}</span></td>
+          <td class="right">
+            <div class="acts">
+              <button type="button" class="icon-action ok" *ngIf="r.status !== 'Confirmed'" (click)="setStatus(r, 'Confirmed')" title="Confirm" aria-label="Confirm"><i class="bi bi-check-lg"></i></button>
+              <button type="button" class="icon-action ko" *ngIf="r.status !== 'Cancelled'" (click)="setStatus(r, 'Cancelled')" title="Cancel" aria-label="Cancel"><i class="bi bi-x-lg"></i></button>
+              <button type="button" class="icon-action" *ngIf="r.code" (click)="receiptOf.set(r)" title="View receipt" aria-label="View receipt"><i class="bi bi-receipt"></i></button>
+              <button type="button" class="icon-action ko" *ngIf="r.status === 'Cancelled'" (click)="toDelete.set(r)" title="Delete" aria-label="Delete"><i class="bi bi-trash3"></i></button>
+            </div>
           </td>
-          <td data-label="Actions" class="action-buttons">
-            <button *ngIf="res.status !== 'Confirmed'" class="btn-confirm" (click)="changeStatus(res.id, 'Confirmed')">Confirm</button>
-            <button *ngIf="res.status !== 'Cancelled'" class="btn-cancel" (click)="changeStatus(res.id, 'Cancelled')">Cancel</button>
-          </td>
-        </tr>
-        <tr *ngIf="filteredReservations().length === 0">
-          <td colspan="5" class="empty-msg">No matching reservations found.</td>
         </tr>
       </tbody>
     </table>
-    
+  </div>
+
+  <div class="empty-state" *ngIf="!store.loading() && !filtered().length">
+    <i class="bi bi-calendar-x"></i>
+    No reservation matches these filters.
   </div>
 </div>
+
+<div class="modal-backdrop-custom" *ngIf="receipt() as rc" (click)="receiptOf.set(null)">
+  <div class="modal-box" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-label="Receipt">
+    <button type="button" class="close" (click)="receiptOf.set(null)" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+    <app-receipt [receipt]="rc" [printable]="false"></app-receipt>
+  </div>
+</div>
+
+<app-confirm-dialog [open]="!!toDelete()" [danger]="true" title="Delete this reservation?"
+                    [message]="'The cancelled reservation of ' + (toDelete()?.name ?? '') + ' will be removed for good.'"
+                    confirmLabel="Delete" (confirm)="confirmDelete()" (cancel)="toDelete.set(null)"></app-confirm-dialog>

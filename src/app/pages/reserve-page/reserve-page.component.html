@@ -1,0 +1,179 @@
+<section class="photo-hero">
+  <div class="ph-bg" aria-hidden="true"></div>
+  <div class="container ph-inner">
+    <div>
+      <p class="eyebrow">Reservations</p>
+      <h1>Reserve your table</h1>
+      <p class="lead">Choose your time, pick your favourite spot on our floor plan, and we'll keep it ready for you.</p>
+    </div>
+    <figure class="ph-photo m-0"><img src="assets/image/table.jpg" alt="A table ready for guests" width="400" height="400"></figure>
+  </div>
+</section>
+
+<section class="reserve">
+  <div class="container">
+
+    <!-- ===================== success ===================== -->
+    <div class="success card-box" *ngIf="code(); else flow">
+      <div class="check"><i class="bi bi-check-lg"></i></div>
+      <h2>Request sent!</h2>
+      <p>Thank you {{ name }}. Your table <b>{{ selectedTable()?.label }}</b> is held while our team reviews your request.</p>
+
+      <div class="code-box">
+        <span>Your reservation code</span>
+        <strong>{{ code() }}</strong>
+        <small>Keep it: you'll need it with your e-mail to get your receipt.</small>
+      </div>
+
+      <ol class="next">
+        <li><i class="bi bi-hourglass-split"></i> We confirm your reservation, usually within a few hours.</li>
+        <li><i class="bi bi-receipt"></i> Check its status any time and get your receipt with a QR code.</li>
+        <li><i class="bi bi-qr-code-scan"></i> Show the receipt at the entrance on the day.</li>
+      </ol>
+
+      <div class="success-actions">
+        <a class="btn-gold" routerLink="/my-reservation" [queryParams]="{ code: code() }"><i class="bi bi-search"></i> Track my reservation</a>
+        <button type="button" class="btn-ghost" (click)="startOver()">Book another table</button>
+      </div>
+    </div>
+
+    <!-- ===================== booking flow ===================== -->
+    <ng-template #flow>
+      <ol class="stepper" aria-label="Booking steps">
+        <li [class.active]="step() === 1" [class.done]="step() > 1"><span>1</span> Date & time</li>
+        <li [class.active]="step() === 2" [class.done]="step() > 2"><span>2</span> Choose a table</li>
+        <li [class.active]="step() === 3"><span>3</span> Your details</li>
+      </ol>
+
+      <div class="alert-error" *ngIf="error()" role="alert"><i class="bi bi-exclamation-circle"></i> {{ error() }}</div>
+
+      <div class="layout">
+        <div class="main card-box">
+
+          <!-- step 1 -->
+          <div *ngIf="step() === 1">
+            <h2>When are you coming?</h2>
+
+            <div class="row-fields">
+              <div>
+                <label class="field-label" for="date">Date</label>
+                <div class="date-picker">
+                  <button type="button" class="icon-btn" (click)="shiftDate(-1)" [disabled]="date() <= minDate" aria-label="Previous day"><i class="bi bi-chevron-left"></i></button>
+                  <input id="date" type="date" class="field" [min]="minDate" [max]="maxDate" [ngModel]="date()" (ngModelChange)="setDate($event)">
+                  <button type="button" class="icon-btn" (click)="shiftDate(1)" [disabled]="date() >= maxDate" aria-label="Next day"><i class="bi bi-chevron-right"></i></button>
+                </div>
+                <small class="hint">{{ date() | date: 'EEEE d MMMM' }}</small>
+              </div>
+
+              <div>
+                <span class="field-label">Guests</span>
+                <div class="guests">
+                  <button type="button" class="icon-btn" (click)="setGuests(guests() - 1)" [disabled]="guests() <= 1" aria-label="Fewer guests"><i class="bi bi-dash-lg"></i></button>
+                  <output aria-live="polite">{{ guests() }}</output>
+                  <button type="button" class="icon-btn" (click)="setGuests(guests() + 1)" [disabled]="guests() >= maxGuests" aria-label="More guests"><i class="bi bi-plus-lg"></i></button>
+                </div>
+                <small class="hint">{{ guests() === 1 ? 'person' : 'people' }}</small>
+              </div>
+            </div>
+
+            <p class="warn" *ngIf="!loadingTables() && guests() > biggestTable() && biggestTable() > 0">
+              <i class="bi bi-info-circle"></i> Our biggest table seats {{ biggestTable() }}. For larger groups, please call us.
+            </p>
+
+            <span class="field-label mt">Time slot <small>(2 hours)</small></span>
+            <div class="slots">
+              <button type="button" *ngFor="let s of slots()" class="slot" [class.active]="slot() === s.value"
+                      [disabled]="s.past" (click)="pickSlot(s.value)">
+                <i class="bi bi-clock"></i> {{ s.label }}
+              </button>
+            </div>
+
+            <div class="step-actions">
+              <span></span>
+              <button type="button" class="btn-dark-brown" [disabled]="!slot() || guests() > biggestTable()" (click)="goToTables()">
+                See available tables <i class="bi bi-arrow-right"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- step 2 -->
+          <div *ngIf="step() === 2">
+            <div class="step-head">
+              <h2>Pick your table</h2>
+              <button type="button" class="link-btn" (click)="refreshTaken()" [disabled]="loadingTaken()">
+                <i class="bi bi-arrow-clockwise" [class.spin]="loadingTaken()"></i> Refresh
+              </button>
+            </div>
+            <p class="muted">
+              {{ freeTables() }} {{ freeTables() === 1 ? 'table is' : 'tables are' }} free for {{ guests() }}
+              {{ guests() === 1 ? 'person' : 'people' }} on {{ date() | date: 'EEE d MMM' }}, {{ slotLabel(slot()!) }}.
+            </p>
+
+            <div class="skeleton plan-skeleton" *ngIf="loadingTables()"></div>
+            <app-floor-plan *ngIf="!loadingTables()" mode="pick"
+                            [tables]="tables()" [takenIds]="takenIds()" [guests]="guests()"
+                            [selectedId]="tableId()" (tableClick)="chooseTable($event)"></app-floor-plan>
+
+            <div class="step-actions">
+              <button type="button" class="btn-ghost" (click)="step.set(1)"><i class="bi bi-arrow-left"></i> Back</button>
+              <button type="button" class="btn-dark-brown" [disabled]="!tableId()" (click)="step.set(3)">
+                Continue <i class="bi bi-arrow-right"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- step 3 -->
+          <form *ngIf="step() === 3" (ngSubmit)="submit()" #f="ngForm" novalidate>
+            <h2>Your details</h2>
+            <div class="row-fields">
+              <div>
+                <label class="field-label" for="name">Full name</label>
+                <input id="name" name="name" class="field" [(ngModel)]="name" required maxlength="80" autocomplete="name" placeholder="Sara Ben Ali">
+              </div>
+              <div>
+                <label class="field-label" for="email">E-mail</label>
+                <input id="email" name="email" type="email" class="field" [(ngModel)]="email" required maxlength="120"
+                       autocomplete="email" placeholder="sara@example.com" [class.invalid]="email && !emailValid">
+                <small class="hint err" *ngIf="email && !emailValid">Please enter a valid e-mail.</small>
+              </div>
+            </div>
+            <label class="field-label mt" for="notes">Special request <small>(optional)</small></label>
+            <textarea id="notes" name="notes" class="field" rows="3" maxlength="300" [(ngModel)]="notes"
+                      placeholder="Birthday, high chair, allergies…"></textarea>
+
+            <p class="small-print"><i class="bi bi-shield-check"></i> Your details are only used to manage this reservation.</p>
+
+            <div class="step-actions">
+              <button type="button" class="btn-ghost" (click)="step.set(2)"><i class="bi bi-arrow-left"></i> Back</button>
+              <button type="submit" class="btn-gold" [disabled]="submitting() || !name.trim() || !emailValid">
+                <span *ngIf="!submitting()"><i class="bi bi-send"></i> Send my request</span>
+                <span *ngIf="submitting()">Sending…</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- summary -->
+        <aside class="summary card-box">
+          <h3>Your reservation</h3>
+          <ul>
+            <li><i class="bi bi-calendar3"></i><div><small>Date</small>{{ date() | date: 'EEEE d MMMM y' }}</div></li>
+            <li><i class="bi bi-clock"></i><div><small>Time</small>{{ slot() ? slotLabel(slot()!) : 'Choose a time slot' }}</div></li>
+            <li><i class="bi bi-people"></i><div><small>Guests</small>{{ guests() }} {{ guests() === 1 ? 'person' : 'people' }}</div></li>
+            <li><i class="bi bi-grid-3x3-gap"></i>
+              <div><small>Table</small>
+                <ng-container *ngIf="selectedTable() as t; else noTable">{{ t.label }} · {{ t.zone }} · {{ t.seats }} seats</ng-container>
+                <ng-template #noTable>{{ step() < 2 ? 'Next step' : 'Click a table on the plan' }}</ng-template>
+              </div>
+            </li>
+          </ul>
+          <div class="info">
+            <i class="bi bi-info-circle"></i>
+            <p>Requests are confirmed by our team. Once confirmed, you get a receipt with a QR code to show at the entrance.</p>
+          </div>
+          <a routerLink="/my-reservation" class="track-link">Already booked? Check your reservation <i class="bi bi-arrow-right"></i></a>
+        </aside>
+      </div>
+    </ng-template>
+  </div>
+</section>

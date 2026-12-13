@@ -11,10 +11,8 @@ import { MenuComponent } from './menu/menu.component';
 import { ReservationComponent } from './reservation/reservation.component';
 import { AboutComponent } from './about/about.component';
 import { FooterComponent } from './footer/footer.component';
-import { AdminReservationsComponent } from './admin-reservations/admin-reservations.component';
-import { LoginAdminComponent } from './login-admin/login-admin.component';
 import { HomeComponent } from './home/home.component';
-import { RouterOutlet } from '@angular/router';
+import { RevealDirective } from './shared/reveal.directive';
 
 @NgModule({
   declarations: [
@@ -29,12 +27,10 @@ import { RouterOutlet } from '@angular/router';
     HomeComponent
   ],
   imports: [
-   
     BrowserModule,
     AppRoutingModule,
-    FormsModule, 
-    RouterOutlet
-    
+    FormsModule,
+    RevealDirective
   ],
   providers: [],
   bootstrap: [AppComponent]

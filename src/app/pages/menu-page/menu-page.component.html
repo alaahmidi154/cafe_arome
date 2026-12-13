@@ -1,0 +1,88 @@
+<section class="photo-hero">
+  <div class="ph-bg" aria-hidden="true"></div>
+  <div class="container ph-inner">
+    <div>
+      <p class="eyebrow">Café Arôme</p>
+      <h1>Our Menu</h1>
+      <p class="lead">Freshly roasted coffee, cold drinks and pastries baked every morning. Search, filter and find your favourite.</p>
+    </div>
+    <figure class="ph-photo m-0"><img src="assets/image/menu-wall.jpg" alt="Menu board above our coffee bar" width="928" height="1152"></figure>
+  </div>
+</section>
+
+<section class="menu-page">
+  <div class="container">
+    <div class="toolbar">
+      <label class="search">
+        <i class="bi bi-search"></i>
+        <input type="search" placeholder="Search a drink, a pastry…" aria-label="Search the menu"
+               [ngModel]="search()" (ngModelChange)="search.set($event)">
+      </label>
+
+      <div class="toolbar-right">
+        <label class="toggle">
+          <input type="checkbox" [ngModel]="availableOnly()" (ngModelChange)="availableOnly.set($event)">
+          <span>Available today</span>
+        </label>
+        <select class="sort" aria-label="Sort products" [ngModel]="sort()" (ngModelChange)="sort.set($event)">
+          <option value="popular">Most popular</option>
+          <option value="price-asc">Price: low to high</option>
+          <option value="price-desc">Price: high to low</option>
+          <option value="name">Name A–Z</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="chips" role="tablist" aria-label="Categories">
+      <button type="button" *ngFor="let c of categories()" role="tab"
+              [class.active]="c === category()" [attr.aria-selected]="c === category()" (click)="setCategory(c)">
+        <i class="bi" [ngClass]="icon(c)"></i> {{ c }} <span class="n">{{ count(c) }}</span>
+      </button>
+    </div>
+
+    <p class="result-count" *ngIf="!loading() && !error()">
+      {{ filtered().length }} {{ filtered().length === 1 ? 'product' : 'products' }}
+      <span *ngIf="search()">for “{{ search() }}”</span>
+    </p>
+
+    <div class="grid" *ngIf="loading()">
+      <div class="card-skeleton skeleton" *ngFor="let i of [1,2,3,4,5,6,7,8]"></div>
+    </div>
+
+    <div class="state" *ngIf="error()">
+      <i class="bi bi-wifi-off"></i>
+      <p>{{ error() }}</p>
+    </div>
+
+    <div class="state" *ngIf="!loading() && !error() && !filtered().length">
+      <i class="bi bi-cup"></i>
+      <p>No product matches your search.</p>
+      <button type="button" class="btn-outline-gold" (click)="reset()">Clear filters</button>
+    </div>
+
+    <div class="grid" *ngIf="!loading() && filtered().length">
+      <article class="product" *ngFor="let p of filtered(); let i = index" [class.sold-out]="!p.available" appReveal [revealDelay]="(i % 4) * 90">
+        <div class="media">
+          <span class="tag" *ngIf="p.featured && p.available"><i class="bi bi-star-fill"></i> Favourite</span>
+          <span class="tag out" *ngIf="!p.available">Sold out today</span>
+          <img *ngIf="p.image_url; else noImg" [src]="p.image_url" [alt]="p.name" loading="lazy">
+          <ng-template #noImg><i class="bi bi-cup-hot placeholder-icon"></i></ng-template>
+        </div>
+        <div class="body">
+          <span class="cat">{{ p.category }}</span>
+          <h3>{{ p.name }}</h3>
+          <p>{{ p.description }}</p>
+          <strong class="price">{{ p.price | number: '1.2-2' }} <small>TND</small></strong>
+        </div>
+      </article>
+    </div>
+
+    <aside class="cta" appReveal>
+      <div>
+        <h2>Enjoy it at our place</h2>
+        <p>Pick your favourite table on our floor plan and we'll have it ready.</p>
+      </div>
+      <a routerLink="/reserve" class="btn-gold"><i class="bi bi-calendar-check"></i> Reserve a table</a>
+    </aside>
+  </div>
+</section>

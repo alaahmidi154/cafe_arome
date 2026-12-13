@@ -15,20 +15,7 @@
   }
 }
 
-.nav-pills .nav-link {
-  color: #2A1A05;
-  border: 2px solid #DAA754;
-  margin: 0 5px;
-  border-radius: 25px;
-  padding: 8px 20px;
-  transition: 0.3s;
 
-  &.active, &:hover {
-    background: #DAA754;
-    color: #2A1A05;
-    font-weight: 600;
-  }
-}
 
 .menu-card {
   background: #fff;
@@ -68,4 +55,29 @@
     font-weight: bold;
     font-size: 1rem;
   }
+}
+.category-links {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+
+  a {
+    color: var(--espresso);
+    border: 2px solid var(--gold);
+    border-radius: 25px;
+    padding: 6px 18px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: .3s;
+
+    &:hover { background: var(--gold); }
+  }
+}
+
+.menu-card .card-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }

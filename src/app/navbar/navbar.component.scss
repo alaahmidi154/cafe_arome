@@ -1,38 +1,118 @@
-.cafe-navbar {
-  padding: 15px 0;
-  transition: all 0.3s ease;
+:host {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  display: block;
+}
 
-  .nav-link {
-    color: #2A1A05 !important;
+.cafe-navbar {
+  position: relative;
+  background: transparent;
+  padding: 22px 0;
+  transition: background-color .35s ease, box-shadow .35s ease, padding .35s ease, backdrop-filter .35s ease;
+
+  &.scrolled {
+    background: rgba(255, 255, 255, .94);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 4px 24px rgba(42, 26, 5, .08);
+    padding: 10px 0;
+  }
+}
+
+.nav-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand img {
+  display: block;
+  transition: filter .35s ease, transform .35s ease;
+}
+
+.cafe-navbar.scrolled .brand img { transform: scale(.9); transform-origin: left center; }
+
+.links {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  a {
+    color: var(--espresso);
     font-weight: 500;
-    margin: 0 10px;
+    text-decoration: none;
+    padding: 6px 12px;
     position: relative;
+    transition: color .3s;
 
     &::after {
       content: '';
       position: absolute;
-      width: 0%;
+      left: 12px;
+      right: 12px;
+      bottom: 0;
       height: 2px;
-      bottom: -3px;
-      left: 0;
-      background-color: #2A1A05;
-      transition: width 0.3s ease;
+      background: currentColor;
+      transform: scaleX(0);
+      transition: transform .3s;
     }
 
-    &:hover::after,
-    &.active::after {
-      width: 100%;
-    }
-
-    &:hover {
-      color: #DAA754 !important;
-    }
+    &:hover { color: var(--gold); }
+    &.active::after, &:hover::after { transform: scaleX(1); }
   }
 
-  .navbar-toggler {
-    border-color: #2A1A05;
-    .navbar-toggler-icon {
-      filter: invert(1);
-    }
+  .cta {
+    margin-left: 10px;
+    border: 2px solid var(--gold);
+    border-radius: 8px;
+    color: var(--brown);
+    padding: 6px 14px;
+    &::after { display: none; }
+    &:hover, &.active { background: var(--gold); color: var(--espresso); }
+  }
+}
+
+/* transparent over a dark page header */
+.cafe-navbar.on-dark {
+  .brand img { filter: brightness(0) invert(1); }
+  .links a { color: #fff; &:hover { color: var(--gold-light); } }
+  .links .cta { color: var(--gold-light); &:hover, &.active { color: var(--espresso); } }
+  .toggler { background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .35); color: #fff; }
+}
+
+.toggler {
+  display: none;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, .7);
+  border-radius: 8px;
+  width: 42px;
+  height: 42px;
+  font-size: 1.3rem;
+  color: var(--espresso);
+}
+
+@media (max-width: 991px) {
+  .toggler { display: grid; place-items: center; }
+
+  .links {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: #fff;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0 20px;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height .3s ease, padding .3s;
+    box-shadow: 0 12px 20px rgba(42, 26, 5, .08);
+
+    &.open { max-height: 400px; padding: 10px 20px 20px; }
+
+    a { padding: 12px 4px; border-bottom: 1px solid var(--line); color: var(--espresso) !important; &::after { display: none; } }
+    .cta { margin: 12px 0 0; text-align: center; justify-content: center; display: flex; gap: 8px; }
   }
 }

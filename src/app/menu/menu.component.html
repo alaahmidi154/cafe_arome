@@ -1,30 +1,31 @@
 <section class="menu-section py-5" id="menu">
   <div class="container">
-    <h2 class="text-center mb-2">Our Menu</h2>
-    <p class="text-center subtitle mb-5">Crafted with love, served with passion</p>
+    <h2 class="text-center mb-2" appReveal>Our Favourites</h2>
+    <p class="text-center subtitle mb-4" appReveal [revealDelay]="100">Crafted with love, served with passion</p>
 
-    <ul class="nav nav-pills justify-content-center mb-5">
-      <li class="nav-item" *ngFor="let cat of categories">
-        <button
-          class="nav-link"
-          [class.active]="selectedCategory === cat"
-          (click)="selectedCategory = cat">
-          {{ cat }}
-        </button>
-      </li>
-    </ul>
+    <div class="category-links mb-5" *ngIf="categories.length">
+      <a *ngFor="let c of categories" routerLink="/menu" [queryParams]="{ category: c }">{{ c }}</a>
+    </div>
 
-    <div class="row g-4">
-      <div class="col-sm-6 col-md-3" *ngFor="let item of getFilteredItems()">
+    <div class="row g-4" *ngIf="loading">
+      <div class="col-sm-6 col-md-3" *ngFor="let i of [1,2,3,4]"><div class="skeleton" style="height: 300px"></div></div>
+    </div>
+
+    <div class="row g-4" *ngIf="!loading">
+      <div class="col-sm-6 col-md-3" *ngFor="let item of products; let i = index" appReveal [revealDelay]="i * 110">
         <div class="menu-card card h-100">
-          <img [src]="item.image" [alt]="item.name" class="card-img-top">
+          <img *ngIf="item.image_url" [src]="item.image_url" [alt]="item.name" class="card-img-top" loading="lazy">
           <div class="card-body text-center">
             <h5 class="card-title">{{ item.name }}</h5>
             <p class="card-text text-muted">{{ item.description }}</p>
-            <span class="price">{{ item.price }} TND</span>
+            <span class="price">{{ item.price | number: '1.2-2' }} TND</span>
           </div>
         </div>
       </div>
+    </div>
+
+    <div class="text-center mt-5" appReveal>
+      <a routerLink="/menu" class="btn-dark-brown">See the full menu <i class="bi bi-arrow-right"></i></a>
     </div>
   </div>
 </section>

@@ -1,0 +1,40 @@
+<section class="lookup">
+  <div class="container">
+    <div class="intro no-print" *ngIf="!receipt()">
+      <p class="eyebrow">My reservation</p>
+      <h1>Check your reservation</h1>
+      <p>Enter the code you received when booking and the e-mail you used. Once your reservation is confirmed, your receipt appears here.</p>
+    </div>
+
+    <form class="lookup-form no-print" *ngIf="!receipt()" (ngSubmit)="lookup()" novalidate>
+      <div>
+        <label class="field-label" for="code">Reservation code</label>
+        <input id="code" name="code" class="field code-input" [(ngModel)]="code" placeholder="AR-XXXXXX" maxlength="9" required
+               autocomplete="off" (ngModelChange)="code = $event.toUpperCase()">
+      </div>
+      <div>
+        <label class="field-label" for="email">E-mail used for the booking</label>
+        <input id="email" name="email" type="email" class="field" [(ngModel)]="email" placeholder="sara@example.com" required autocomplete="email">
+      </div>
+      <button type="submit" class="btn-dark-brown" [disabled]="loading() || !code.trim() || !email.trim()">
+        <i class="bi bi-search"></i> {{ loading() ? 'Searching…' : 'Find my reservation' }}
+      </button>
+
+      <p class="msg err" *ngIf="notFound()" role="alert">
+        <i class="bi bi-exclamation-circle"></i> No reservation matches this code and e-mail. Check both and try again.
+      </p>
+      <p class="msg err" *ngIf="error()" role="alert"><i class="bi bi-wifi-off"></i> {{ error() }}</p>
+    </form>
+
+    <ng-container *ngIf="receipt() as r">
+      <app-receipt [receipt]="r"></app-receipt>
+      <div class="after no-print">
+        <button type="button" class="btn-ghost" (click)="lookup()" *ngIf="r.status === 'Pending'"><i class="bi bi-arrow-clockwise"></i> Check again</button>
+        <a routerLink="/reserve" class="btn-ghost" *ngIf="r.status === 'Cancelled'"><i class="bi bi-calendar-plus"></i> Book again</a>
+        <button type="button" class="btn-ghost" (click)="clear()">Look up another reservation</button>
+      </div>
+    </ng-container>
+
+    <p class="no-code no-print" *ngIf="!receipt()">No reservation yet? <a routerLink="/reserve">Reserve a table <i class="bi bi-arrow-right"></i></a></p>
+  </div>
+</section>

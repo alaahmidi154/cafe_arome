@@ -1,52 +1,77 @@
 .reservation-section {
-  background: #ffffff;
-
-  h2 {
-    color: #2A1A05;
-    font-family: 'Playfair Display', serif;
-    font-size: 2.5rem;
-  }
-
-  .subtitle { color: #888; }
+  background: #fff;
+  padding: clamp(60px, 8vw, 100px) 0 !important;
 }
 
-.reservation-form {
-  background: #fdf8f3;
-  padding: 40px;
-  border-radius: 16px;
-  box-shadow: 0 5px 25px rgba(0,0,0,0.08);
-
-  .form-label {
-    color: #2A1A05;
-    font-weight: 500;
-  }
-
-  .form-control, .form-select {
-    border: 1px solid #e0d5c5;
-    border-radius: 8px;
-    padding: 10px 15px;
-
-    &:focus {
-      border-color: #DAA754;
-      box-shadow: 0 0 0 3px rgba(218, 167, 84, 0.15);
-    }
-  }
+.banner {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 48px;
+  align-items: center;
 }
 
-.btn-gold {
-  display: block;
-  width: 100%;
-  background: #DAA754;
-  color: #2A1A05;
-  border: 2px solid #DAA754;
-  font-weight: 600;
-  padding: 12px;
-  border-radius: 8px;
-  transition: 0.3s;
-  cursor: pointer;
+.eyebrow { color: var(--gold); text-transform: uppercase; letter-spacing: .15em; font-size: .8rem; font-weight: 600; margin: 0 0 8px; }
 
-  &:hover {
-    background: #E3BD7F;
-    border-color: #E3BD7F;
+h2 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 4vw, 2.8rem); color: var(--espresso); margin: 0 0 12px; }
+
+.lead { color: var(--brown); font-size: 1.02rem; margin-bottom: 26px; }
+
+.actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+.btn-outline-gold { color: var(--brown); }
+
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: var(--cream);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px 18px;
+    position: relative;
+    transition: transform .2s, box-shadow .2s;
+
+    &:hover { transform: translateX(4px); box-shadow: var(--shadow); }
   }
+
+  .num {
+    position: absolute;
+    top: -8px;
+    left: -8px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--espresso);
+    color: var(--gold);
+    font-size: .75rem;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+  }
+
+  i {
+    font-size: 1.4rem;
+    color: var(--brown);
+    background: #fff;
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+
+  strong { display: block; color: var(--espresso); }
+  p { margin: 2px 0 0; font-size: .88rem; color: var(--muted); }
+}
+
+@media (max-width: 860px) {
+  .banner { grid-template-columns: 1fr; gap: 32px; }
 }
