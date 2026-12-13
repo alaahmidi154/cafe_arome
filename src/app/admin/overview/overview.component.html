@@ -1,0 +1,93 @@
+<div class="admin-head">
+  <div>
+    <h1>{{ greeting }} </h1>
+    <p>{{ today | date: 'EEEE d MMMM y' }} · here's what's happening at Café Arôme.</p>
+  </div>
+  <form class="quick-check" (ngSubmit)="checkReceipt()">
+    <i class="bi bi-qr-code-scan"></i>
+    <input name="code" [(ngModel)]="checkCode" placeholder="Check a receipt code: AR-…" aria-label="Reservation code">
+    <button type="submit" class="btn-dark-brown" [disabled]="!checkCode.trim()">Check</button>
+  </form>
+</div>
+
+<section class="kpis">
+  <a routerLink="/admin/reservations" [queryParams]="{ status: 'Pending' }" class="kpi highlight">
+    <div class="kpi-top"><span><i class="bi bi-hourglass-split"></i> Pending requests</span><i class="bi bi-arrow-up-right go"></i></div>
+    <strong>{{ kpis().pending }}</strong>
+    <small>{{ kpis().pending ? 'waiting for your answer' : 'all caught up' }}</small>
+  </a>
+  <a routerLink="/admin/reservations" [queryParams]="{ when: 'today' }" class="kpi">
+    <div class="kpi-top"><span><i class="bi bi-calendar-day"></i> Today's bookings</span><i class="bi bi-arrow-up-right go"></i></div>
+    <strong>{{ kpis().todayCount }}</strong>
+    <small>{{ kpis().todayGuests }} guests expected</small>
+  </a>
+  <a routerLink="/admin/floor-plan" class="kpi">
+    <div class="kpi-top"><span><i class="bi bi-grid-3x3-gap"></i> Occupancy today</span><i class="bi bi-arrow-up-right go"></i></div>
+    <strong>{{ kpis().occupancy }}<em>%</em></strong>
+    <small>{{ kpis().activeTables }} tables × {{ slotsToday }} seatings</small>
+  </a>
+  <a routerLink="/admin/products" class="kpi">
+    <div class="kpi-top"><span><i class="bi bi-cup-hot"></i> Menu</span><i class="bi bi-arrow-up-right go"></i></div>
+    <strong>{{ kpis().productsAvailable }}<em>/{{ kpis().productsTotal }}</em></strong>
+    <small>products available today</small>
+  </a>
+</section>
+
+<section class="grid-2">
+  <div class="panel">
+    <div class="panel-head">
+      <h2>Next 7 days</h2>
+      <span class="muted">{{ weekTotal() }} bookings</span>
+    </div>
+    <div class="chart" role="img" [attr.aria-label]="'Bookings for the next 7 days: ' + weekTotal()">
+      <div class="bar-col" *ngFor="let d of week()" [class.today]="d.isToday">
+        <span class="value">{{ d.count }}</span>
+        <div class="bar-track">
+          <div class="bar" [style.height.%]="d.height" [title]="d.confirmed + ' confirmed, ' + (d.count - d.confirmed) + ' pending'">
+            <div class="bar-confirmed" [style.height.%]="d.count ? (d.confirmed / d.count) * 100 : 0"></div>
+          </div>
+        </div>
+        <span class="day">{{ d.isToday ? 'Today' : (d.date | date: 'EEE') }}</span>
+      </div>
+    </div>
+    <div class="chart-legend"><span><i class="sw confirmed"></i>Confirmed</span><span><i class="sw pending"></i>Pending</span></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <h2>Today's schedule</h2>
+      <a routerLink="/admin/floor-plan">Floor plan <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="empty-state" *ngIf="!schedule().length"><i class="bi bi-cup"></i>No reservation today.</div>
+    <div class="timeline">
+      <div class="slot-group" *ngFor="let g of schedule()">
+        <span class="time">{{ g.slot }}</span>
+        <div class="slot-items">
+          <div class="t-item" *ngFor="let r of g.items">
+            <span class="tbl">{{ store.tableLabel(r) }}</span>
+            <div class="who"><strong>{{ r.name }}</strong><small>{{ r.guests }} guests</small></div>
+            <span class="status-pill" [ngClass]="r.status">{{ r.status }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>Latest requests</h2>
+    <a routerLink="/admin/reservations">All reservations <i class="bi bi-arrow-right"></i></a>
+  </div>
+  <div class="empty-state" *ngIf="!latestPending().length"><i class="bi bi-check2-circle"></i>No pending request. Nice work!</div>
+  <div class="request" *ngFor="let r of latestPending()">
+    <span class="avatar">{{ r.name.charAt(0).toUpperCase() }}</span>
+    <div class="who"><strong>{{ r.name }}</strong><small>{{ r.email }}</small></div>
+    <div class="when"><strong>{{ store.dateOf(r) | date: 'EEE d MMM' }}</strong><small>{{ slotLabel(store.slotOf(r)) }}</small></div>
+    <div class="where"><strong>Table {{ store.tableLabel(r) }}</strong><small>{{ r.guests }} {{ r.guests === 1 ? 'person' : 'people' }}</small></div>
+    <div class="acts">
+      <button type="button" class="icon-action ok" title="Confirm" aria-label="Confirm" (click)="confirm(r)"><i class="bi bi-check-lg"></i></button>
+      <button type="button" class="icon-action ko" title="Cancel" aria-label="Cancel" (click)="cancel(r)"><i class="bi bi-x-lg"></i></button>
+    </div>
+  </div>
+</section>

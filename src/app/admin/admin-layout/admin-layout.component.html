@@ -1,0 +1,59 @@
+<div class="shell">
+  <aside class="sidebar" [class.open]="menuOpen()">
+    <div class="side-top">
+      <a routerLink="/admin" class="brand">
+        <img src="assets/image/coffee logo1.png" alt="Café Arôme">
+        <span>Manager</span>
+      </a>
+      <button type="button" class="close-menu" (click)="menuOpen.set(false)" aria-label="Close menu"><i class="bi bi-x-lg"></i></button>
+    </div>
+
+    <p class="section-label">Main menu</p>
+    <nav>
+      <a *ngFor="let n of nav" [routerLink]="n.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: n.exact }">
+        <i class="bi" [ngClass]="n.icon"></i>
+        <span>{{ n.label }}</span>
+        <em class="badge-count" *ngIf="n.badge && store.pendingCount()">{{ store.pendingCount() }}</em>
+      </a>
+    </nav>
+
+    <p class="section-label">Others</p>
+    <nav>
+      <a href="./" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i><span>View website</span></a>
+      <button type="button" (click)="store.loadAll(true)" [disabled]="store.loading()">
+        <i class="bi bi-arrow-clockwise" [class.spin]="store.loading()"></i><span>Refresh data</span>
+      </button>
+    </nav>
+
+    <div class="user">
+      <span class="avatar">{{ initial() }}</span>
+      <div class="who">
+        <strong>{{ email() || 'Manager' }}</strong>
+        <small>Administrator</small>
+      </div>
+      <button type="button" class="logout" (click)="logout()" title="Log out" aria-label="Log out"><i class="bi bi-box-arrow-right"></i></button>
+    </div>
+  </aside>
+
+  <div class="scrim" *ngIf="menuOpen()" (click)="menuOpen.set(false)"></div>
+
+  <div class="content">
+    <header class="mobile-bar">
+      <button type="button" (click)="menuOpen.set(true)" aria-label="Open menu"><i class="bi bi-list"></i></button>
+      <img src="assets/image/coffee logo1.png" alt="Café Arôme">
+      <span class="badge-count" *ngIf="store.pendingCount()">{{ store.pendingCount() }}</span>
+    </header>
+
+    <main>
+      <div class="loading-bar" *ngIf="store.loading()"></div>
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+
+  <div class="toasts" aria-live="polite">
+    <div class="toast-item" *ngFor="let t of store.toasts()" [ngClass]="t.kind">
+      <i class="bi" [ngClass]="t.kind === 'error' ? 'bi-exclamation-octagon' : t.kind === 'info' ? 'bi-info-circle' : 'bi-check-circle'"></i>
+      {{ t.text }}
+    </div>
+  </div>
+</div>

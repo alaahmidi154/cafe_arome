@@ -1,0 +1,59 @@
+<article class="ticket" [ngClass]="receipt.status">
+  <header class="ticket-head">
+    <img src="assets/image/coffee logo.png" alt="Café Arôme" class="logo">
+    <span class="status-pill" [ngClass]="receipt.status">
+      {{ receipt.status === 'Pending' ? 'Awaiting confirmation' : receipt.status }}
+    </span>
+  </header>
+
+  <div class="ticket-body">
+    <p class="eyebrow">Table reservation</p>
+    <h2>{{ receipt.status === 'Confirmed' ? 'See you soon, ' + receipt.name + '!' : receipt.name }}</h2>
+
+    <dl class="details">
+      <div><dt>Date</dt><dd>{{ receipt.date | date: 'EEEE d MMMM y' }}</dd></div>
+      <div><dt>Time</dt><dd>{{ slotLabel(receipt.slot) }}</dd></div>
+      <div><dt>Table</dt><dd>{{ receipt.table_label || '—' }} <small *ngIf="receipt.zone">· {{ receipt.zone }}</small></dd></div>
+      <div><dt>Guests</dt><dd>{{ receipt.guests }} {{ receipt.guests === 1 ? 'person' : 'people' }}</dd></div>
+    </dl>
+
+    <p class="notes" *ngIf="receipt.notes"><i class="bi bi-chat-left-text"></i> {{ receipt.notes }}</p>
+  </div>
+
+  <div class="perforation" aria-hidden="true"></div>
+
+  <footer class="ticket-foot" [ngSwitch]="receipt.status">
+    <ng-container *ngSwitchCase="'Confirmed'">
+      <div class="qr-wrap">
+        <img *ngIf="qr; else qrLoading" [src]="qr" alt="QR code of reservation {{ receipt.code }}" class="qr">
+        <ng-template #qrLoading><div class="qr skeleton"></div></ng-template>
+      </div>
+      <div class="code-block">
+        <span class="code-label">Reservation code</span>
+        <strong class="code">{{ receipt.code }}</strong>
+        <p>Show this receipt at the entrance. Your table is held for 15 minutes after the start time.</p>
+        <small *ngIf="receipt.confirmed_at">Confirmed on {{ receipt.confirmed_at | date: 'd MMM y, HH:mm' }}</small>
+      </div>
+    </ng-container>
+
+    <div class="waiting" *ngSwitchCase="'Pending'">
+      <i class="bi bi-hourglass-split"></i>
+      <div>
+        <strong>Your request has been received.</strong>
+        <p>Our team will confirm it shortly. Come back to this page with your code <b>{{ receipt.code }}</b> to get your receipt.</p>
+      </div>
+    </div>
+
+    <div class="waiting cancelled" *ngSwitchCase="'Cancelled'">
+      <i class="bi bi-x-circle"></i>
+      <div>
+        <strong>This reservation was cancelled.</strong>
+        <p>The table is no longer held. You are welcome to book another time.</p>
+      </div>
+    </div>
+  </footer>
+</article>
+
+<div class="actions no-print" *ngIf="printable && receipt.status === 'Confirmed'">
+  <button type="button" class="btn-dark-brown" (click)="print()"><i class="bi bi-printer"></i> Print or save as PDF</button>
+</div>

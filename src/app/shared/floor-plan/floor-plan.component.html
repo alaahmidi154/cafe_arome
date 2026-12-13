@@ -1,0 +1,67 @@
+<div class="plan">
+  <div class="zone-tabs" *ngIf="zones.length > 1" role="tablist">
+    <button type="button" *ngFor="let z of zones" role="tab"
+            [class.active]="z === activeZone" [attr.aria-selected]="z === activeZone"
+            (click)="selectZone(z)">
+      <i class="bi" [ngClass]="z === 'Terrace' ? 'bi-tree' : 'bi-house-door'"></i>
+      {{ z }}
+      <span class="count" *ngIf="mode === 'pick'">{{ freeCount(z) }} free</span>
+    </button>
+  </div>
+
+  <p class="swipe-hint"><i class="bi bi-arrows-expand-vertical"></i> Swipe to see the whole room</p>
+  <div class="room-scroll">
+    <div class="room" #room [class.terrace]="activeZone === 'Terrace'" [class.editing]="mode === 'edit'"
+         (pointermove)="onPointerMove($event)" (pointerup)="onPointerUp()" (pointerleave)="onPointerUp()">
+
+      <div class="decor counter" *ngIf="activeZone !== 'Terrace'"><i class="bi bi-cup-hot"></i> Coffee bar</div>
+      <div class="decor window" *ngIf="activeZone !== 'Terrace'">Windows</div>
+      <div class="decor garden" *ngIf="activeZone === 'Terrace'"><i class="bi bi-flower1"></i> Garden side</div>
+      <div class="decor entrance"><i class="bi bi-door-open"></i> Entrance</div>
+
+      <button type="button" class="tbl-node" *ngFor="let t of visibleTables; trackBy: trackById"
+              [ngClass]="[t.shape, state(t)]"
+              [class.dragging]="dragging?.id === t.id"
+              [style.left.%]="pos(t).x" [style.top.%]="pos(t).y"
+              [style.width.px]="size(t).w" [style.height.px]="size(t).h"
+              [disabled]="!clickable(t)" [attr.title]="tooltip(t)" [attr.aria-label]="tooltip(t)"
+              [attr.aria-pressed]="mode === 'pick' ? state(t) === 'selected' : null"
+              (pointerdown)="onPointerDown($event, t)" (click)="onClick(t)">
+        <span class="chair" *ngFor="let c of chairs(t)"
+              [style.left.px]="c.x" [style.top.px]="c.y" [style.transform]="'translate(-50%, -50%) rotate(' + c.rotate + 'deg)'"></span>
+        <span class="surface">
+          <span class="label">{{ t.label }}</span>
+          <span class="meta">
+            <ng-container [ngSwitch]="state(t)">
+              <i *ngSwitchCase="'taken'" class="bi bi-lock-fill"></i>
+              <i *ngSwitchCase="'selected'" class="bi bi-check-lg"></i>
+              <i *ngSwitchCase="'inactive'" class="bi bi-eye-slash"></i>
+              <ng-container *ngSwitchDefault><i class="bi bi-person-fill"></i>{{ t.seats }}</ng-container>
+            </ng-container>
+          </span>
+        </span>
+        <span class="caption" *ngIf="captions[t.id]">{{ captions[t.id] }}</span>
+      </button>
+
+      <p class="empty" *ngIf="!visibleTables.length">No tables in this area yet.</p>
+    </div>
+  </div>
+
+  <div class="legend">
+    <ng-container *ngIf="mode === 'pick'">
+      <span><i class="dot free"></i>Available</span>
+      <span><i class="dot selected"></i>Your choice</span>
+      <span><i class="dot taken"></i>Booked</span>
+      <span><i class="dot small"></i>Too small for your group</span>
+    </ng-container>
+    <ng-container *ngIf="mode === 'view'">
+      <span><i class="dot free"></i>Free</span>
+      <span><i class="dot pending"></i>Request pending</span>
+      <span><i class="dot confirmed"></i>Confirmed</span>
+    </ng-container>
+    <ng-container *ngIf="mode === 'edit'">
+      <span><i class="bi bi-arrows-move"></i> Drag a table to move it · click it to edit</span>
+      <span><i class="dot inactive"></i>Hidden from visitors</span>
+    </ng-container>
+  </div>
+</div>

@@ -1,78 +1,134 @@
 .hero {
+  position: relative;
   min-height: 100vh;
-  background-image: linear-gradient(#ffffff1a, #1d1205a7, #1D1205),
-    url('../../assets/image/background.jpg');
-  background-position: center;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+}
+
+/* Text: always on a white area, whatever the screen size */
+.hero-content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding-top: clamp(110px, 15vh, 150px);
+  padding-bottom: 10px;
+  transform: translate3d(0, var(--lift, 0px), 0);
+  opacity: var(--fade, 1);
+}
+
+/* Photo: fills the rest of the hero below the text and fades into the white */
+.hero-photo {
+  position: relative;
+  flex: 1;
+  min-height: 300px;
+  margin-top: -40px;
+  overflow: hidden;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, #fff 0%, rgba(255, 255, 255, 0) 30%, rgba(29, 18, 5, 0) 65%, rgba(29, 18, 5, .7) 100%);
+    pointer-events: none;
+  }
+}
+
+.hero-bg {
+  position: absolute;
+  inset: -12% 0;
+  background-image: url('../../assets/image/background-1920.jpg');
+  background-position: center 42%;
   background-repeat: no-repeat;
   background-size: cover;
+  transform: translate3d(0, var(--parallax, 0px), 0);
+  will-change: transform;
+}
+
+.hero-text {
+  max-width: 720px;
+  margin: 0 auto;
+  text-align: center;
+  color: var(--espresso);
+
+  .eyebrow {
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: .22em;
+    font-size: .8rem;
+    font-weight: 600;
+    margin: 0 0 14px;
+    animation: fadeIn .9s ease both;
+  }
+
+  h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    line-height: 1.1;
+    margin: 0;
+    animation: fadeIn 1s .1s ease both;
+
+    span { color: var(--gold); font-style: italic; }
+  }
+
+  p {
+    margin: 18px auto 0;
+    font-size: 1.1rem;
+    color: var(--brown);
+    max-width: 520px;
+    animation: fadeIn 1s .25s ease both;
+  }
+}
+
+.hero-btns {
   display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 28px;
+  animation: fadeIn 1s .4s ease both;
+}
+
+.scroll-cue {
+  z-index: 3;
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  color: #fff;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, .6);
+  font-size: .75rem;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
   align-items: center;
+  gap: 6px;
+  opacity: var(--fade, 1);
 
-  .hero-content {
-    padding-top: 80px;
-  }
-
-  .hero-text {
-    max-width: 600px;
-    animation: fadeIn 1.2s ease forwards;
-    color: white;
-
-    h2 {
-      font-family: 'Playfair Display', serif;
-      font-size: 3.5rem;
-      line-height: 1.2;
-
-      span { color: #DAA754; }
-    }
-
-    p {
-      margin: 20px 0;
-      font-size: 1.1rem;
-      opacity: 0.9;
-    }
-  }
-
-  .hero-btns {
-    display: flex;
-    gap: 15px;
-    flex-wrap: wrap;
-    margin-top: 25px;
-  }
-}
-
-.btn-gold {
-  background: #DAA754;
-  color: #2A1A05;
-  border: 2px solid #DAA754;
-  font-weight: 600;
-  padding: 10px 25px;
-  border-radius: 6px;
-  transition: 0.3s;
-  text-decoration: none;
-
-  &:hover {
-    background: #E3BD7F;
-    border-color: #E3BD7F;
-    color: #2A1A05;
-  }
-}
-
-.btn-outline-gold {
-  border: 2px solid #DAA754;
-  color: #DAA754;
-  font-weight: 600;
-  padding: 10px 25px;
-  border-radius: 6px;
-  transition: 0.3s;
-  text-decoration: none;
-
-  &:hover {
-    background: #DAA754;
-    color: #2A1A05;
-  }
+  i { font-size: 1.2rem; animation: bob 1.8s ease-in-out infinite; }
+  &:hover { color: var(--gold-light); }
 }
 
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(20px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(6px); }
+}
+
+@media (max-width: 767px) {
+  .hero-bg { background-position: 30% 45%; }
+  .hero-content { padding-top: 110px; }
+  .hero-text p { font-size: 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-bg, .hero-content { transform: none; }
+  .scroll-cue i { animation: none; }
 }

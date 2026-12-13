@@ -1,27 +1,45 @@
-<div class="login-container">
-  <h2>Admin Login</h2>
+<main class="login">
+  <section class="form-side">
+    <a routerLink="/" class="brand"><img src="assets/image/coffee logo1.png" alt="Café Arôme"></a>
 
-  <form (ngSubmit)="signIn()">
-    <input
-      type="email"
-      name="email"
-      [(ngModel)]="email"
-      placeholder="Email"
-      required
-    />
+    <div class="form-wrap">
+      <h1>Log in</h1>
+      <p class="welcome">Welcome back! Please enter your details to manage the café.</p>
 
-    <input
-      type="password"
-      name="password"
-      [(ngModel)]="password"
-      placeholder="Password"
-      required
-    />
+      <form (ngSubmit)="signIn()" novalidate>
+        <label class="field-label" for="email">E-mail</label>
+        <input id="email" class="field" type="email" name="email" [(ngModel)]="email"
+               placeholder="Enter your e-mail" autocomplete="username" required>
 
-    <button type="submit" [disabled]="loading">
-      {{ loading ? 'Signing in...' : 'Sign in' }}
-    </button>
+        <label class="field-label" for="password">Password</label>
+        <div class="password">
+          <input id="password" class="field" [type]="showPassword ? 'text' : 'password'" name="password"
+                 [(ngModel)]="password" placeholder="••••••••" autocomplete="current-password" required>
+          <button type="button" class="eye" (click)="showPassword = !showPassword"
+                  [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'">
+            <i class="bi" [ngClass]="showPassword ? 'bi-eye-slash' : 'bi-eye'"></i>
+          </button>
+        </div>
 
-    <p *ngIf="errorMessage" class="error">{{ errorMessage }}</p>
-  </form>
-</div>
+        <p class="error" *ngIf="errorMessage" role="alert"><i class="bi bi-exclamation-circle"></i> {{ errorMessage }}</p>
+
+        <button type="submit" class="btn-dark-brown submit" [disabled]="loading">
+          <span *ngIf="loading" class="spinner"></span>
+          {{ loading ? 'Signing in…' : 'Log in' }}
+        </button>
+      </form>
+
+      <p class="back"><a routerLink="/"><i class="bi bi-arrow-left"></i> Back to the website</a></p>
+    </div>
+
+    <p class="foot">Staff area · Café Arôme, Tunis</p>
+  </section>
+
+  <section class="photo-side" aria-hidden="true">
+    <blockquote>
+      <span class="quote-mark">“</span>
+      <p>Every cup tells a story.</p>
+      <cite>Café Arôme</cite>
+    </blockquote>
+  </section>
+</main>

@@ -1,13 +1,19 @@
-
-<section class="hero" id="home">
+<section class="hero" id="home" #hero>
   <div class="container hero-content">
     <div class="hero-text">
       <h2>All we need is <span>coffee</span></h2>
-      <p>We source, roast, and blend our coffee with passion.<br>Every cup is made with love.</p>
+      <p>We source, roast, and blend our coffee with passion. Every cup is made with love.</p>
       <div class="hero-btns">
-        <a href="#menu" class="btn-gold">See Menu</a>
-        <a href="#about" class="btn-outline-gold">About Us</a>
+        <a routerLink="/menu" class="btn-gold">See Menu</a>
+        <a routerLink="/reserve" class="btn-dark-brown"><i class="bi bi-calendar-check"></i> Reserve a table</a>
       </div>
     </div>
   </div>
+
+  <div class="hero-photo" aria-hidden="true"><div class="hero-bg"></div></div>
+
+  <a class="scroll-cue" href="#" (click)="scrollDown($event)" aria-label="Scroll down">
+    Discover
+    <i class="bi bi-chevron-down"></i>
+  </a>
 </section>

@@ -1,0 +1,48 @@
+<div class="admin-head">
+  <div>
+    <h1>Check-in</h1>
+    <p>Scan the customer's QR code with your phone, or type the code from their receipt.</p>
+  </div>
+</div>
+
+<div class="layout">
+  <div>
+    <form class="panel scan" (ngSubmit)="check()">
+      <label class="field-label" for="code">Reservation code</label>
+      <div class="row-input">
+        <input id="code" name="code" class="field code" [(ngModel)]="input" placeholder="AR-XXXXXX" autocomplete="off"
+               (ngModelChange)="input = $event.toUpperCase()">
+        <button type="submit" class="btn-dark-brown" [disabled]="!input.trim()"><i class="bi bi-search"></i> Check</button>
+      </div>
+    </form>
+
+    <ng-container *ngIf="searched()">
+      <div class="verdict invalid" *ngIf="!match() && !store.loading()">
+        <i class="bi bi-x-octagon"></i>
+        <div><strong>Unknown code</strong><p>No reservation has the code {{ searched() }}. Check the spelling with the customer.</p></div>
+      </div>
+
+      <ng-container *ngIf="match() as r">
+        <div class="verdict" *ngIf="verdict() as v" [ngClass]="v.kind">
+          <i class="bi" [ngClass]="v.kind === 'valid' ? 'bi-check-circle-fill' : v.kind === 'warn' ? 'bi-exclamation-triangle-fill' : 'bi-x-octagon-fill'"></i>
+          <div>
+            <strong>{{ v.title }}</strong>
+            <p>{{ v.text }}</p>
+          </div>
+          <button type="button" class="btn-gold" *ngIf="r.status === 'Pending'" (click)="confirm(r)">Confirm now</button>
+        </div>
+        <app-receipt *ngIf="receipt() as rc" [receipt]="rc" [printable]="false"></app-receipt>
+      </ng-container>
+    </ng-container>
+  </div>
+
+  <aside class="panel">
+    <div class="panel-head"><h2>Expected today</h2><span class="muted">{{ todaysConfirmed().length }}</span></div>
+    <div class="empty-state" *ngIf="!todaysConfirmed().length"><i class="bi bi-cup"></i>No confirmed reservation today.</div>
+    <button type="button" class="guest" *ngFor="let r of todaysConfirmed()" (click)="pick(r)" [class.current]="r.code === searched()">
+      <span class="time">{{ store.slotOf(r) }}</span>
+      <div><strong>{{ r.name }}</strong><small>Table {{ store.tableLabel(r) }} · {{ r.guests }} guests</small></div>
+      <code>{{ r.code }}</code>
+    </button>
+  </aside>
+</div>

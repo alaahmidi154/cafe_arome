@@ -1,0 +1,112 @@
+<div class="admin-head">
+  <div>
+    <h1>Floor plan</h1>
+    <p>{{ mode() === 'live' ? 'See who sits where for any date and time slot.' : 'Arrange your room: drag tables, add new ones, change seats.' }}</p>
+  </div>
+  <div class="mode-switch" role="tablist">
+    <button type="button" role="tab" [class.active]="mode() === 'live'" (click)="mode.set('live'); closeEditor()"><i class="bi bi-eye"></i> Live view</button>
+    <button type="button" role="tab" [class.active]="mode() === 'edit'" (click)="mode.set('edit')"><i class="bi bi-pencil-square"></i> Edit layout</button>
+  </div>
+</div>
+
+<!-- ===================== live ===================== -->
+<ng-container *ngIf="mode() === 'live'">
+  <div class="panel live-bar">
+    <div class="date-nav">
+      <button type="button" class="icon-action" (click)="shiftDate(-1)" aria-label="Previous day"><i class="bi bi-chevron-left"></i></button>
+      <input type="date" class="field" [ngModel]="date()" (ngModelChange)="setDate($event)" aria-label="Date">
+      <button type="button" class="icon-action" (click)="shiftDate(1)" aria-label="Next day"><i class="bi bi-chevron-right"></i></button>
+    </div>
+    <div class="chip-group">
+      <button type="button" *ngFor="let s of slots()" [class.active]="slot() === s" (click)="slot.set(s)">{{ slotLabel(s) }}</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div><strong>{{ bookedCount() }}<em>/{{ liveTables().length }}</em></strong><span>tables booked</span></div>
+    <div><strong>{{ guestsCount() }}</strong><span>guests expected</span></div>
+    <div><strong>{{ liveTables().length - bookedCount() }}</strong><span>tables still free</span></div>
+  </div>
+
+  <div class="panel">
+    <app-floor-plan mode="view" [tables]="liveTables()" [occupancy]="occupancy()" [captions]="captions()"></app-floor-plan>
+  </div>
+</ng-container>
+
+<!-- ===================== edit ===================== -->
+<div class="edit-layout" *ngIf="mode() === 'edit'">
+  <div class="panel">
+    <div class="panel-head">
+      <h2>Layout</h2>
+      <button type="button" class="btn-gold small" (click)="addTable()"><i class="bi bi-plus-lg"></i> Add a table</button>
+    </div>
+    <app-floor-plan mode="edit" [tables]="store.tables()" [selectedId]="selectedId()" [zone]="zone()"
+                    (zoneChange)="zone.set($event)" (tableClick)="select($event)" (tableMoved)="moved($event)"></app-floor-plan>
+  </div>
+
+  <aside class="panel editor">
+    <ng-container *ngIf="selected() && draft; else hint">
+      <div class="panel-head">
+        <h2>Table {{ selected()!.label }}</h2>
+        <button type="button" class="icon-action" (click)="closeEditor()" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+      </div>
+
+      <form (ngSubmit)="save()">
+        <label class="field-label" for="label">Name</label>
+        <input id="label" name="label" class="field" [(ngModel)]="draft.label" maxlength="6" required>
+
+        <label class="field-label" for="seats">Seats</label>
+        <input id="seats" name="seats" type="number" class="field" min="1" max="12" [(ngModel)]="draft.seats">
+
+        <span class="field-label">Shape</span>
+        <div class="shapes">
+          <label *ngFor="let s of ['round', 'square', 'rect']" [class.active]="draft.shape === s">
+            <input type="radio" name="shape" [value]="s" [(ngModel)]="draft.shape">
+            <span class="shape-icon" [ngClass]="s"></span>
+            {{ s === 'rect' ? 'long' : s }}
+          </label>
+        </div>
+
+        <label class="field-label" for="zone">Area</label>
+        <select id="zone" name="zone" class="field" [(ngModel)]="draft.zone">
+          <option *ngFor="let z of zones()" [value]="z">{{ z }}</option>
+          <option value="__new">+ New area…</option>
+        </select>
+        <input *ngIf="draft.zone === '__new'" name="newZone" class="field mt-8" [(ngModel)]="newZone" placeholder="e.g. Rooftop" maxlength="20">
+
+        <label class="switch">
+          <input type="checkbox" name="active" [(ngModel)]="draft.active">
+          <span class="track"><span class="thumb"></span></span>
+          Visible to visitors
+        </label>
+
+        <button type="submit" class="btn-dark-brown w-100"><i class="bi bi-check2"></i> Save changes</button>
+      </form>
+
+      <div class="danger-zone">
+        <p *ngIf="upcomingForSelected()" class="warn">
+          <i class="bi bi-exclamation-triangle"></i> {{ upcomingForSelected() }} upcoming reservation(s) use this table. Hide it instead of deleting it.
+        </p>
+        <button type="button" class="link-danger" [disabled]="upcomingForSelected() > 0" (click)="confirmDelete.set(true)">
+          <i class="bi bi-trash3"></i> Delete this table
+        </button>
+      </div>
+    </ng-container>
+
+    <ng-template #hint>
+      <div class="hint">
+        <i class="bi bi-hand-index"></i>
+        <h2>Edit your room</h2>
+        <ul>
+          <li><b>Drag</b> a table to move it. It is saved automatically.</li>
+          <li><b>Click</b> a table to rename it, change its seats, shape or area.</li>
+          <li><b>Hide</b> a table (e.g. under repair) so visitors can't book it.</li>
+        </ul>
+      </div>
+    </ng-template>
+  </aside>
+</div>
+
+<app-confirm-dialog [open]="confirmDelete()" [danger]="true" [title]="'Delete table ' + (selected()?.label ?? '') + '?'"
+                    message="Past reservations keep their history but lose the link to this table."
+                    confirmLabel="Delete" (confirm)="remove()" (cancel)="confirmDelete.set(false)"></app-confirm-dialog>
