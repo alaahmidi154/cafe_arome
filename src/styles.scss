@@ -254,6 +254,8 @@ body {
     transform: none;
     transition: none;
   }
+    /* entrance animations (hero text, framed photos…) start invisible: skip them */
+  *, *::before, *::after { animation: none !important; }
 }
 
 @media print {
