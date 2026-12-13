@@ -1,6 +1,6 @@
 <div align="center">
 
-# ☕ Café Arôme
+# ☕ Cafe Arome
 
 **Full-stack café website: a searchable menu, table reservations on an interactive floor plan, printable receipts with QR codes, and a complete manager dashboard.**
 
