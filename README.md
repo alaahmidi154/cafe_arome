@@ -21,20 +21,33 @@
 
 <p align="center"><img src="docs/screenshots/home.jpg" width="100%" alt="Home page"/></p>
 
-| Menu: search, filter, sort | Reservation: pick your table |
+| Menu: search, filter, sort | Reservation page |
 |---|---|
-| <img src="docs/screenshots/menu.jpg" alt="Menu page"/> | <img src="docs/screenshots/reserve.jpg" alt="Floor plan reservation"/> |
-| **Receipt with QR code** | **Manager dashboard** |
-| <img src="docs/screenshots/receipt.jpg" alt="Reservation receipt"/> | <img src="docs/screenshots/admin-overview.jpg" alt="Dashboard overview"/> |
+| <img src="docs/screenshots/menu.jpg" alt="Menu page"/> | <img src="docs/screenshots/reserve-page.jpg" alt="Reservation page"/> |
+| **QR receipt check-in at the door** | **Manager dashboard** |
+| <img src="docs/screenshots/admin-check-in.jpg" alt="QR check-in with the receipt"/> | <img src="docs/screenshots/admin-overview.jpg" alt="Dashboard overview"/> |
 
 <details>
-<summary><b>More screens</b></summary>
+<summary><b>🧭 The reservation flow, step by step</b></summary>
 
-| Live floor plan | QR check-in |
+| 1 · Pick your table on the floor plan | 2 · Your details |
 |---|---|
-| <img src="docs/screenshots/admin-floor-plan.jpg" alt="Live floor plan"/> | <img src="docs/screenshots/admin-check-in.jpg" alt="Check-in"/> |
-| **Products management** | **Staff login** |
-| <img src="docs/screenshots/admin-products.jpg" alt="Products"/> | <img src="docs/screenshots/login.jpg" alt="Login"/> |
+| <img src="docs/screenshots/reserve.jpg" alt="Interactive floor plan"/> | <img src="docs/screenshots/reserve-details.jpg" alt="Details form"/> |
+| **3 · Request sent, with a reservation code** | **4 · Status page, until the café confirms** |
+| <img src="docs/screenshots/reserve-success.jpg" alt="Request sent"/> | <img src="docs/screenshots/receipt.jpg" alt="Reservation awaiting confirmation"/> |
+
+</details>
+
+<details>
+<summary><b>🛠️ More of the dashboard</b></summary>
+
+| Reservations | Live floor plan |
+|---|---|
+| <img src="docs/screenshots/admin-reservations.jpg" alt="Reservations list"/> | <img src="docs/screenshots/admin-floor-plan.jpg" alt="Live floor plan"/> |
+| **Floor-plan editor** | **Products** |
+| <img src="docs/screenshots/admin-floor-edit.jpg" alt="Floor-plan editor"/> | <img src="docs/screenshots/admin-products.jpg" alt="Products"/> |
+| **Add or edit a product** | **Staff login** |
+| <img src="docs/screenshots/admin-product-form.jpg" alt="Product form"/> | <img src="docs/screenshots/login.jpg" alt="Login"/> |
 
 </details>
 
