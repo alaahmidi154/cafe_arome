@@ -1,6 +1,9 @@
 <div align="center">
 
-# ☕ Cafe Arome
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/logo-white.png">
+  <img src="docs/logo-brown.png" width="320" alt="Café Arôme">
+</picture>
 
 **Full-stack café website: a searchable menu, table reservations on an interactive floor plan, printable receipts with QR codes, and a complete manager dashboard.**
 
@@ -17,7 +20,7 @@
 
 ---
 
-## 📸 Screenshots
+##  Screenshots
 
 <p align="center"><img src="docs/screenshots/home.jpg" width="100%" alt="Home page"/></p>
 
@@ -28,7 +31,7 @@
 | <img src="docs/screenshots/admin-check-in.jpg" alt="QR check-in with the receipt"/> | <img src="docs/screenshots/admin-overview.jpg" alt="Dashboard overview"/> |
 
 <details>
-<summary><b>🧭 The reservation flow, step by step</b></summary>
+<summary><b> The reservation flow, step by step</b></summary>
 
 | 1 · Pick your table on the floor plan | 2 · Your details |
 |---|---|
@@ -39,7 +42,7 @@
 </details>
 
 <details>
-<summary><b>🛠️ More of the dashboard</b></summary>
+<summary><b> More of the dashboard</b></summary>
 
 | Reservations | Live floor plan |
 |---|---|
@@ -51,7 +54,7 @@
 
 </details>
 
-## ✨ Features
+##  Features
 
 ### For customers
 - **Full menu page:** live search (accent-insensitive), category filters with counts, sorting by popularity, price or name, "available today" filter and sold-out badges
@@ -70,7 +73,7 @@
 - **Floor plan:** a live view of who sits where for any date and slot, plus a **layout editor** to drag tables, add them, rename them, change seats or shape, and hide or delete them
 - **Products:** add, edit and delete products, **upload pictures** (Supabase Storage), and mark items as sold out or homepage favourites
 
-## 🔒 Security
+##  Security
 
 The database is protected by **Row Level Security**. Visitors never read the reservations table directly. They go through three `SECURITY DEFINER` PostgreSQL functions:
 
@@ -82,7 +85,7 @@ The database is protected by **Row Level Security**. Visitors never read the res
 
 A partial **unique index** on `(table_id, date, slot)` makes double booking impossible, even if two people click at the same second. The whole migration was tested against a local PostgreSQL that reproduces Supabase's roles.
 
-## 🏗️ Architecture
+##  Architecture
 
 ```
 Angular 16 (lazy-loaded standalone pages, signals)
@@ -100,7 +103,7 @@ Angular 16 (lazy-loaded standalone pages, signals)
 | `src/app/core` | Models and time-slot rules |
 | `supabase/upgrade_v2.sql` | Tables, security policies, functions and starter data |
 
-## 🚀 Run locally
+##  Run locally
 
 ```bash
 git clone https://github.com/alaahmidi154/cafe_arome.git
@@ -115,6 +118,6 @@ npm start            # http://localhost:4200
 
 Deploy to GitHub Pages with `npm run deploy`.
 
-## 👩‍💻 Author
+## Author
 
 **Alaa Hmidi** · [GitHub](https://github.com/alaahmidi154) · [LinkedIn](https://www.linkedin.com/in/alaa-hmidi/)
